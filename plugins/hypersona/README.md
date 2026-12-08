@@ -58,9 +58,9 @@ The Hypersona MCP server brings eighteen tools. Every call acts as one of your p
 
 **Delete.** `delete_resource` deletes one document or empty folder, and its details. It cannot be undone.
 
-**Publish.** `publish_package` publishes a shape package (a description of a kind of data, not your data) on ShapeHub under your developer name, where other people and apps can see and use it. You approve each publish on its own approval page, and a released version can't be changed later.
+**Publish.** `publish_package` publishes a shape package to ShapeHub under your developer name. A shape describes a kind of data, such as a to-do, and holds none of your own data. Once published, others can use it. You approve each publish, and a released version can't be changed.
 
-No tool sends email or messages, makes payments, or changes who has access to your data. Only you change access, in Hypersona itself.
+Hypersona has no tools for sending email or messages, or for payments. Access to your data can only be changed by you, in Hypersona.
 
 ## What it sends and runs
 
