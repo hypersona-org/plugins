@@ -1,4 +1,6 @@
-// Copies the Hypersona skills from developer.hypersona.org into plugins/hypersona/skills/.
+// Copies the Hypersona skills from developer.hypersona.org into the skills/ folder of both plugin folders:
+// plugins/hypersona/ (Claude Code and the Claude directory) and agent-plugins/hypersona/ (the Agent Plugins format,
+// for Codex and other agents).
 // The skills are written once, in the SDK package; developer.hypersona.org serves them at
 // /.well-known/agent-skills/ (the index `npx skills add` reads), so the plugin, the SDK and the site always carry the
 // same files. Run `node scripts/sync-skills.mjs` to update the copy, or with `--check` to fail when it differs.
@@ -10,13 +12,33 @@ import { gunzipSync } from 'node:zlib'
 
 const site = process.env.SKILLS_SITE ?? 'https://developer.hypersona.org'
 const index = new URL('/.well-known/agent-skills/index.json', site)
-const skillsDir = fileURLToPath(new URL('../plugins/hypersona/skills/', import.meta.url))
+const targets = ['../plugins/hypersona/skills/', '../agent-plugins/hypersona/skills/'].map(path =>
+  fileURLToPath(new URL(path, import.meta.url)),
+)
 const check = process.argv.includes('--check')
 
 async function fetchBytes(url) {
   const response = await fetch(url)
   if (!response.ok) throw new Error(`${url} answered ${response.status}`)
   return Buffer.from(await response.arrayBuffer())
+}
+
+/**
+ * The directory accepts only Markdown, text, JSON and images in a plugin from an organization it has not verified,
+ * so the plugin carries no example programs. A skill's `examples/` stay on the site, and the skill links to them there.
+ * The files keep their content otherwise.
+ */
+function forPlugin(name, files) {
+  const examples = new URL(`/skills/${name}/examples/`, site).href
+  const out = new Map()
+  for (const [path, content] of files) {
+    if (path.startsWith('examples/')) continue
+    if (path === 'SKILL.md') {
+      const text = content.toString('utf8').replace(/`examples\/([\w.-]+)`/g, (_, file) => `[\`examples/${file}\`](${examples}${file})`)
+      out.set(path, Buffer.from(text, 'utf8'))
+    } else out.set(path, content)
+  }
+  return out
 }
 
 /** The regular files of a plain ustar archive, as the site's build writes it. */
@@ -65,28 +87,33 @@ for (const skill of skills) {
   const archive = await fetchBytes(new URL(skill.url, index))
   const digest = `sha256:${createHash('sha256').update(archive).digest('hex')}`
   if (digest !== skill.digest) throw new Error(`${skill.name}: digest ${digest} is not ${skill.digest}`)
-  const remote = untar(gunzipSync(archive))
-  const folder = join(skillsDir, skill.name)
+  const remote = forPlugin(skill.name, untar(gunzipSync(archive)))
   names.push(skill.name)
-  if (same(remote, await localFiles(folder))) continue
-  differs = true
-  console.log(`${skill.name}: differs from ${site}`)
-  if (check) continue
-  await rm(folder, { recursive: true, force: true })
-  for (const [path, content] of remote) {
-    await mkdir(dirname(join(folder, path)), { recursive: true })
-    await writeFile(join(folder, path), content)
+  for (const skillsDir of targets) {
+    const folder = join(skillsDir, skill.name)
+    if (same(remote, await localFiles(folder))) continue
+    differs = true
+    console.log(`${relative(process.cwd(), folder)}: differs from ${site}`)
+    if (check) continue
+    await rm(folder, { recursive: true, force: true })
+    for (const [path, content] of remote) {
+      await mkdir(dirname(join(folder, path)), { recursive: true })
+      await writeFile(join(folder, path), content)
+    }
   }
 }
-for (const entry of await readdir(skillsDir, { withFileTypes: true })) {
-  if (entry.isDirectory() && !names.includes(entry.name)) {
-    differs = true
-    console.log(`${entry.name}: no longer served by ${site}`)
-    if (!check) await rm(join(skillsDir, entry.name), { recursive: true })
+for (const skillsDir of targets) {
+  await mkdir(skillsDir, { recursive: true })
+  for (const entry of await readdir(skillsDir, { withFileTypes: true })) {
+    if (entry.isDirectory() && !names.includes(entry.name)) {
+      differs = true
+      console.log(`${relative(process.cwd(), join(skillsDir, entry.name))}: no longer served by ${site}`)
+      if (!check) await rm(join(skillsDir, entry.name), { recursive: true })
+    }
   }
 }
 if (check && differs) {
-  console.log('Run node scripts/sync-skills.mjs, raise the version in both plugin manifests, and commit.')
+  console.log('Run node scripts/sync-skills.mjs, raise the version in all three plugin manifests, and commit.')
   process.exit(1)
 }
-console.log(differs ? 'Skills updated. Raise the version in both plugin manifests.' : `Skills match ${site}.`)
+console.log(differs ? 'Skills updated. Raise the version in all three plugin manifests.' : `Skills match ${site}.`)

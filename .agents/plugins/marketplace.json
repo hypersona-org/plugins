@@ -8,7 +8,7 @@
       "name": "hypersona",
       "source": {
         "source": "local",
-        "path": "./plugins/hypersona"
+        "path": "./agent-plugins/hypersona"
       },
       "policy": {
         "installation": "AVAILABLE",

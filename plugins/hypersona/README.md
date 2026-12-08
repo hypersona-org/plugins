@@ -4,7 +4,7 @@ Build apps and agents on [Hypersona](https://hypersona.org), where each person k
 
 ## What you get
 
-- **The `hypersona` skill** teaches the agent to add Hypersona to an app: pick a shared shape from ShapeHub before it writes a data model, install `@hypersona-org/sdk`, add the Connect with Hypersona button, read and write the person's data, keep a copy on the device, and answer every refusal by its code. It ships with three complete examples.
+- **The `hypersona` skill** teaches the agent to add Hypersona to an app: pick a shared shape from ShapeHub before it writes a data model, install `@hypersona-org/sdk`, add the Connect with Hypersona button, read and write the person's data, keep a copy on the device, and answer every refusal by its code. It links to three complete examples on developer.hypersona.org.
 - **The `hypersona-shapes` skill** teaches the agent to write a new shape package when no shape fits: descriptions, examples and rules for other agents, checked, tried as a draft and released only after you agree.
 - **The Hypersona MCP server** at `https://app.hypersona.org/mcp`, so the agent can look up shapes, check a package, and read and write your own data while it builds.
 
