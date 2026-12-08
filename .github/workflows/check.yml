@@ -1,7 +1,7 @@
 # Checks the plugin on every pull request and push to main, and every morning: the Claude Code manifests validate
 # against the directory's rules, and the skills equal the ones developer.hypersona.org serves. The skills are written
 # in the SDK package and reach the site with each Hypersona release, so the morning run fails once a release changes
-# them: run `node scripts/sync-skills.mjs`, raise the version in both plugin manifests, and open a pull request.
+# them: run `node scripts/sync-skills.mjs`, raise the version in both plugin manifests (plugins/hypersona/.claude-plugin/plugin.json and agent-plugins/hypersona/plugin.json), and open a pull request.
 name: Check
 
 on:
@@ -27,7 +27,7 @@ jobs:
         run: |
           npx --yes @anthropic-ai/claude-code@2.1.339 plugin validate ./plugins/hypersona --profile directory
           npx --yes @anthropic-ai/claude-code@2.1.339 plugin validate .
-      - name: Both plugin manifests carry the same version
-        run: node -e "const a=require('./plugins/hypersona/plugin.json'),b=require('./plugins/hypersona/.claude-plugin/plugin.json');if(a.version!==b.version||a.name!==b.name)process.exit(1)"
+      - name: Both plugin manifests carry the same name and version
+        run: node -e "const a=require('./agent-plugins/hypersona/plugin.json'),b=require('./plugins/hypersona/.claude-plugin/plugin.json');if(a.version!==b.version||a.name!==b.name)process.exit(1)"
       - name: The skills equal the ones developer.hypersona.org serves
         run: node scripts/sync-skills.mjs --check

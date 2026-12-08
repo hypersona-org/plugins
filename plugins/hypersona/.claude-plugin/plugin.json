@@ -1,8 +1,8 @@
 {
   "name": "hypersona",
   "displayName": "Hypersona",
-  "version": "0.1.1",
-  "description": "Build apps and agents on Hypersona, the person's own data store: skills to add Connect with Hypersona, read and write shared shapes, and publish new ones, plus the Hypersona MCP server.",
+  "version": "0.1.2",
+  "description": "One place for your data that Claude and your apps can share, on your terms. Skills to build apps on Hypersona, and the Hypersona MCP server.",
   "author": {
     "name": "Hypersona",
     "email": "support@hypersona.org",
@@ -11,8 +11,16 @@
   "homepage": "https://developer.hypersona.org/agents/skill/",
   "repository": "https://github.com/hypersona-org/plugins",
   "license": "Apache-2.0",
-  "keywords": ["hypersona", "personal-data", "linked-web-storage", "lws", "oauth", "mcp", "shapes"],
-  "icon": "./assets/logo.svg",
+  "keywords": [
+    "hypersona",
+    "personal-data",
+    "linked-web-storage",
+    "lws",
+    "oauth",
+    "mcp",
+    "shapes"
+  ],
+  "icon": "./assets/logo.png",
   "documentationUrl": "https://developer.hypersona.org/",
   "supportUrl": "https://developer.hypersona.org/",
   "privacyPolicyUrl": "https://hypersona.org/legal/privacy",

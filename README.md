@@ -25,13 +25,13 @@ Any other agent: `npx skills add https://developer.hypersona.org --skill '*'`. T
 | --- | --- |
 | `.claude-plugin/marketplace.json` | The Claude Code marketplace. |
 | `.agents/plugins/marketplace.json` | The Codex marketplace. |
-| `plugins/hypersona/.claude-plugin/plugin.json`, `.mcp.json` | The plugin for Claude Code and the Claude directory. |
-| `plugins/hypersona/plugin.json`, `mcp.json` | The same plugin in the open Agent Plugins format, read by Codex and other agents. |
-| `plugins/hypersona/skills/` | The skills, copied from developer.hypersona.org by `scripts/sync-skills.mjs`. Never edit them here. |
+| `plugins/hypersona/` | The plugin for Claude Code and the Claude directory: `.claude-plugin/plugin.json`, `.mcp.json`, the skills, README, license and icon. This is the folder submitted to the directory, so it holds only Markdown, JSON and images. |
+| `agent-plugins/hypersona/` | The same plugin in the open Agent Plugins format (`plugin.json`, `mcp.json`), read by Codex and other agents. |
+| `*/hypersona/skills/` | The skills, copied from developer.hypersona.org by `scripts/sync-skills.mjs`. Never edit them here. The copy leaves out each skill's `examples/` programs and links to them on the site instead, because the directory accepts no program files from an organization it has not verified. |
 
 ## Change the plugin
 
-The skills are written once, in the Hypersona SDK, and developer.hypersona.org serves them with each Hypersona release. To bring a new release into the plugin, run `node scripts/sync-skills.mjs`, raise `version` in both `plugin.json` files, and open a pull request. The Check workflow fails every morning while the copy is behind the site.
+The skills are written once, in the Hypersona SDK, and developer.hypersona.org serves them with each Hypersona release. To bring a new release into the plugin, run `node scripts/sync-skills.mjs`, raise `version` in `plugins/hypersona/.claude-plugin/plugin.json` and `agent-plugins/hypersona/plugin.json`, and open a pull request. The Check workflow fails every morning while the copy is behind the site.
 
 Validate before you push:
 

@@ -194,7 +194,7 @@ session.addEventListener('persona-changed', () => { /* clear lists and caches of
 
 Pass `persona: 'ask'` to `new OAuthSession` to ask on every connection instead (shared devices). `start({ review: true })` lets the person change what the app may do. `disconnect()` forgets the persona too; after a lost connection use `disconnect({ keepPersona: true })` so the person comes back to the same persona.
 
-`examples/connect.html` is a complete page.
+[`examples/connect.html`](https://developer.hypersona.org/skills/hypersona/examples/connect.html) is a complete page.
 
 ## 6. Read and write a shape
 
@@ -213,7 +213,7 @@ await todos.remove(done)
 
 For any other shape, or a newer version, use the binding you pulled in step 1 the same way.
 
-Typegen refuses shape features it cannot map (unions, arrays, nested objects and some constraints) with `UnsupportedShapeError`; it never drops a constraint silently. `examples/todos.mjs` is a complete Node program.
+Typegen refuses shape features it cannot map (unions, arrays, nested objects and some constraints) with `UnsupportedShapeError`; it never drops a constraint silently. [`examples/todos.mjs`](https://developer.hypersona.org/skills/hypersona/examples/todos.mjs) is a complete Node program.
 
 **Work offline.** A browser app that should show changes at once and keep working without a network opens the kind with `openSync` instead. Install `@tanstack/db` and `@tanstack/offline-transactions` next to the SDK.
 

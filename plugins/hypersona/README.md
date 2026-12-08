@@ -4,7 +4,7 @@ Build apps and agents on [Hypersona](https://hypersona.org), where each person k
 
 ## What you get
 
-- **The `hypersona` skill** teaches the agent to add Hypersona to an app: pick a shared shape from ShapeHub before it writes a data model, install `@hypersona-org/sdk`, add the Connect with Hypersona button, read and write the person's data, keep a copy on the device, and answer every refusal by its code. It ships with three complete examples.
+- **The `hypersona` skill** teaches the agent to add Hypersona to an app: pick a shared shape from ShapeHub before it writes a data model, install `@hypersona-org/sdk`, add the Connect with Hypersona button, read and write the person's data, keep a copy on the device, and answer every refusal by its code. It links to three complete examples on developer.hypersona.org.
 - **The `hypersona-shapes` skill** teaches the agent to write a new shape package when no shape fits: descriptions, examples and rules for other agents, checked, tried as a draft and released only after you agree.
 - **The Hypersona MCP server** at `https://app.hypersona.org/mcp`, so the agent can look up shapes, check a package, and read and write your own data while it builds.
 
@@ -35,6 +35,32 @@ The Hypersona service is https://app.hypersona.org.
 ```
 
 The first time the agent calls a Hypersona tool, your browser opens to sign in to Hypersona and approve what the agent may see. You can turn that off again at any time in Hypersona under Apps and agents.
+
+## What the Hypersona tools can do
+
+The Hypersona MCP server brings eighteen tools. Every call acts as one of your personas and only within what you approved: you decide kind by kind, such as to-dos or notes, what the agent may see. Adding, changing and deleting each need your OK on an approval page the first time for each kind, and you can take any of it back in Hypersona under Apps and agents. Memories and other sensitive kinds stay off until you switch them on.
+
+**Read only.** These change nothing:
+
+- `whoami`: which persona the agent acts as.
+- `types`: which kinds of data the persona keeps, and how many the agent may read.
+- `shapes`, `get_shape`: the kinds of data on ShapeHub, and how to write one.
+- `find`, `browse`, `read`, `read_many`, `read_metadata`: look up and read your documents and their details.
+- `check_package`: checks a shape package an agent wrote. It stores and publishes nothing.
+
+**Add and change your data.** These write to your own store, never anyone else's:
+
+- `create_resource`: saves a new document, such as a to-do or a note.
+- `create_container`: makes a new folder.
+- `replace_resource`, `update_facts`: change a document.
+- `set_metadata`: changes a document's details, such as its title.
+- `set_home`: makes a folder the place where one kind of data is kept. Only you, as the store's owner, can do this.
+
+**Delete.** `delete_resource` deletes one document or empty folder, and its details. It cannot be undone.
+
+**Publish.** `publish_package` publishes a shape package to ShapeHub under your developer name. A shape describes a kind of data, such as a to-do, and holds none of your own data. Once published, others can use it. You approve each publish, and a released version can't be changed.
+
+Hypersona has no tools for sending email or messages, or for payments. Access to your data can only be changed by you, in Hypersona.
 
 ## What it sends and runs
 
