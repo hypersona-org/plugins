@@ -27,6 +27,7 @@ Any other agent: `npx skills add https://developer.hypersona.org --skill '*'`. T
 | `.agents/plugins/marketplace.json` | The Codex marketplace. |
 | `plugins/hypersona/` | The plugin for Claude Code and the Claude directory: `.claude-plugin/plugin.json`, `.mcp.json`, the skills, README, license and icon. This is the folder submitted to the directory, so it holds only Markdown, JSON and images. |
 | `agent-plugins/hypersona/` | The same plugin in the open Agent Plugins format (`plugin.json`, `mcp.json`), read by Codex and other agents. |
+| `scripts/build-openai-zip.mjs` | Builds the ZIP for the ChatGPT plugin directory from `agent-plugins/hypersona/`. |
 | `*/hypersona/skills/` | The skills, copied from developer.hypersona.org by `scripts/sync-skills.mjs`. Never edit them here. The copy leaves out each skill's `examples/` programs and links to them on the site instead, because the directory accepts no program files from an organization it has not verified. |
 
 ## Change the plugin
@@ -40,5 +41,15 @@ claude plugin validate ./plugins/hypersona --profile directory
 claude plugin validate .
 node scripts/sync-skills.mjs --check
 ```
+
+## Build the ChatGPT plugin ZIP
+
+The ChatGPT plugin directory takes a ZIP of the Agent Plugins folder. `agent-plugins/hypersona/plugin.json` carries the listing (`extensions.com.openai.interface`) and the review test cases (`extensions.com.openai.review`: five that should use Hypersona and three that should not). The script adds the sign-in details (OAuth with a client ID metadata document) to the ZIP's `mcp.json` only, because the open Agent Plugins schema has no place for them.
+
+```shell
+node scripts/build-openai-zip.mjs   # writes dist/hypersona-openai-<version>.zip
+```
+
+It refuses to build until `demo_recording_url` holds the real demo video address. Reviewer sign-in details never go in the ZIP or this repository: they are typed into the review form on the OpenAI Platform.
 
 Licensed under Apache-2.0.
