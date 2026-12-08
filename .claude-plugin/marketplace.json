@@ -1,0 +1,18 @@
+{
+  "name": "hypersona",
+  "description": "Hypersona plugins for coding agents",
+  "owner": {
+    "name": "Hypersona",
+    "email": "support@hypersona.org",
+    "url": "https://hypersona.org"
+  },
+  "plugins": [
+    {
+      "name": "hypersona",
+      "source": "./plugins/hypersona",
+      "description": "Skills to build apps and agents on Hypersona, and the Hypersona MCP server.",
+      "category": "development",
+      "homepage": "https://developer.hypersona.org/agents/skill/"
+    }
+  ]
+}
