@@ -20,7 +20,7 @@
     "mcp",
     "shapes"
   ],
-  "icon": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://developer.hypersona.org/",
   "supportUrl": "https://developer.hypersona.org/",
   "privacyPolicyUrl": "https://hypersona.org/legal/privacy",
