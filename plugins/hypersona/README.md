@@ -1,12 +1,12 @@
 # Hypersona
 
-Build apps and agents on [Hypersona](https://hypersona.org), where each person keeps their own typed data, such as to-dos, notes and memories, and decides which apps and agents may use it. This plugin gives your coding agent two skills and a connection to the Hypersona MCP server.
+Build apps and agents on [Hypersona](https://hypersona.org), where each person keeps their own typed data, such as to-dos, notes and memories, and decides which apps and agents may use it. This plugin gives your coding agent two skills. The Hypersona tools come from the Hypersona connector, which you connect yourself.
 
 ## What you get
 
 - **The `hypersona` skill** teaches the agent to add Hypersona to an app: pick a shared shape from ShapeHub before it writes a data model, install `@hypersona-org/sdk`, add the Connect with Hypersona button, read and write the person's data, keep a copy on the device, and answer every refusal by its code. It links to three complete examples on developer.hypersona.org.
 - **The `hypersona-shapes` skill** teaches the agent to write a new shape package when no shape fits: descriptions, examples and rules for other agents, checked, tried as a draft and released only after you agree.
-- **The Hypersona MCP server** at `https://app.hypersona.org/mcp`, so the agent can look up shapes, check a package, and read and write your own data while it builds.
+- **The Hypersona connector** is not part of this plugin. Connect it from [its listing in the Claude directory](https://claude.ai/directory/hypersona) when you want the agent to look up shapes, check a package, and read and write your own data while it builds. In Claude Code you can also add it yourself: `claude mcp add --transport http hypersona https://app.hypersona.org/mcp`, then `/mcp` and Authenticate.
 
 ## Install
 
@@ -34,7 +34,7 @@ Add Connect with Hypersona to this app and keep its to-dos in the person's Hyper
 The Hypersona service is https://app.hypersona.org.
 ```
 
-The first time the agent calls a Hypersona tool, your browser opens to sign in to Hypersona and approve what the agent may see. You can turn that off again at any time in Hypersona under Apps and agents.
+With the connector connected, the first time the agent calls a Hypersona tool your browser opens to sign in to Hypersona and approve what the agent may see. You can turn that off again at any time in Hypersona under Apps and agents.
 
 ## What the Hypersona tools can do
 
@@ -64,7 +64,14 @@ Hypersona has no tools for sending email or messages, or for payments. Access to
 
 ## What it sends and runs
 
-The plugin itself runs nothing on your computer. Its only network connection is the Hypersona MCP server at `https://app.hypersona.org/mcp`, which signs you in with OAuth and acts only within the access you approve. The skills tell the agent to run `npm install @hypersona-org/sdk` and the `hypersona` command from that package in your project, and to read pages on `developer.hypersona.org`. Hypersona's [privacy policy](https://hypersona.org/legal/privacy) and [terms](https://hypersona.org/legal/terms) apply to the service.
+The plugin holds only Markdown, JSON and an image. It runs nothing, connects to nothing and signs in to nothing.
+
+The skills ask the agent to do these things in your project, the way any developer would:
+
+- Install `@hypersona-org/sdk`, Hypersona's own package on npm (Apache-2.0, published with npm provenance), and run its `hypersona` command to add shapes to your app.
+- To publish a shape package, run `hypersona publish`, which reads a publish key that you create in Hypersona from the `HYPERSONA_PUBLISH_TOKEN` variable. The skill asks you before anything is published, and never prints the key.
+
+The skills link to three examples on developer.hypersona.org for you or the agent to read. They don't load instructions from it. Hypersona's [privacy policy](https://hypersona.org/legal/privacy) and [terms](https://hypersona.org/legal/terms) apply to the service.
 
 ## Help
 

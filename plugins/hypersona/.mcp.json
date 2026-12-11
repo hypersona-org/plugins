@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "hypersona": {
-      "type": "http",
-      "url": "https://app.hypersona.org/mcp"
-    }
-  }
-}

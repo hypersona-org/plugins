@@ -10,7 +10,7 @@
     {
       "name": "hypersona",
       "source": "./plugins/hypersona",
-      "description": "Skills to build apps and agents on Hypersona, and the Hypersona MCP server.",
+      "description": "Skills to build apps and shape packages on Hypersona.",
       "category": "development",
       "homepage": "https://developer.hypersona.org/agents/skill/"
     }
