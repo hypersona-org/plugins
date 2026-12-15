@@ -1,0 +1,63 @@
+# Each morning, pins the SDK version that the latest developer.hypersona.org release uses, copies its skills and opens
+# (or updates) one pull request when that changes anything. Merging it stays a person's decision.
+# A pull request opened with the workflow token starts no workflow of its own, so this job runs the same checks as
+# Check before it pushes, and the pull request says so.
+name: Sync skills
+
+on:
+  schedule:
+    - cron: '37 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-skills
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      BRANCH: sync/skills
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+      - name: Pin the SDK version developer.hypersona.org uses and copy its skills
+        id: sync
+        run: |
+          node scripts/sync-skills.mjs --sdk docs
+          if [ -z "$(git status --porcelain)" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          echo "version=$(node -p "require('./skills.lock.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Check the result as Check would
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          npx --yes @anthropic-ai/claude-code@2.1.339 plugin validate ./plugins/hypersona --profile directory
+          npx --yes @anthropic-ai/claude-code@2.1.339 plugin validate .
+          node -e "const a=require('./agent-plugins/hypersona/plugin.json'),b=require('./plugins/hypersona/.claude-plugin/plugin.json');if(a.version!==b.version||a.name!==b.name)process.exit(1)"
+          node scripts/sync-skills.mjs --check
+          node scripts/sync-skills.mjs --check-docs
+      - name: Open or update the pull request
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.sync.outputs.version }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git add -A
+          git commit -m "Sync the skills of @hypersona-org/sdk $VERSION"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$BRANCH" --base main \
+              --title "Sync the skills of @hypersona-org/sdk $VERSION" \
+              --body "The latest developer.hypersona.org release uses @hypersona-org/sdk $VERSION. This pins it in skills.lock.json, copies its skills into both plugin folders and raises the plugin version. The Sync skills workflow made it and ran the Check steps (plugin validate, --check, --check-docs) before pushing; Check itself does not run on a pull request the workflow token opens. Merging is a person's decision."
+          fi

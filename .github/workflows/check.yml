@@ -1,7 +1,9 @@
-# Checks the plugin on every pull request and push to main, and every morning: the Claude Code manifests validate
-# against the directory's rules, and the skills equal the ones developer.hypersona.org serves. The skills are written
-# in the SDK package and reach the site with each Hypersona release, so the morning run fails once a release changes
-# them: run `node scripts/sync-skills.mjs`, raise the version in both plugin manifests (plugins/hypersona/.claude-plugin/plugin.json and agent-plugins/hypersona/plugin.json), and open a pull request.
+# Checks the plugin on every pull request and push to main: the Claude Code manifests validate against the directory's
+# rules, and the skills equal the ones in the SDK version skills.lock.json pins (checked against its npm integrity), so
+# the same commit always passes or fails the same way. The morning run also checks that the pin is the SDK version the
+# latest developer.hypersona.org release uses, and fails once a docs release moves on: run
+# `node scripts/sync-skills.mjs --sdk docs`, which pins that version, copies its skills and raises the plugin version,
+# and open a pull request.
 name: Check
 
 on:
@@ -29,5 +31,8 @@ jobs:
           npx --yes @anthropic-ai/claude-code@2.1.339 plugin validate .
       - name: Both plugin manifests carry the same name and version
         run: node -e "const a=require('./agent-plugins/hypersona/plugin.json'),b=require('./plugins/hypersona/.claude-plugin/plugin.json');if(a.version!==b.version||a.name!==b.name)process.exit(1)"
-      - name: The skills equal the ones developer.hypersona.org serves
+      - name: The skills equal the ones in the pinned SDK version
         run: node scripts/sync-skills.mjs --check
+      - name: The pinned SDK version is the one developer.hypersona.org uses
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: node scripts/sync-skills.mjs --check-docs
