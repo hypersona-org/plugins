@@ -27,18 +27,27 @@ Any other agent: `npx skills add https://developer.hypersona.org --skill '*'`. T
 | `.agents/plugins/marketplace.json` | The Codex marketplace. |
 | `plugins/hypersona/` | The plugin for Claude Code and the Claude directory: `.claude-plugin/plugin.json`, `.mcp.json`, the skills, README, license and icon. This is the folder submitted to the directory, so it holds only Markdown, JSON and images. |
 | `agent-plugins/hypersona/` | The same plugin in the open Agent Plugins format (`plugin.json`, `mcp.json`), read by Codex and other agents. |
-| `*/hypersona/skills/` | The skills, copied from developer.hypersona.org by `scripts/sync-skills.mjs`. Never edit them here. The copy leaves out each skill's `examples/` programs and links to them on the site instead, because the directory accepts no program files from an organization it has not verified. |
+| `skills.lock.json` | The `@hypersona-org/sdk` version whose skills the plugin carries, with its npm tarball and integrity. |
+| `*/hypersona/skills/` | The skills, copied from the pinned SDK version by `scripts/sync-skills.mjs`. Never edit them here. The copy leaves out each skill's `examples/` programs and links to them on the site instead, because the directory accepts no program files from an organization it has not verified. |
 
 ## Change the plugin
 
-The skills are written once, in the Hypersona SDK, and developer.hypersona.org serves them with each Hypersona release. To bring a new release into the plugin, run `node scripts/sync-skills.mjs`, raise `version` in `plugins/hypersona/.claude-plugin/plugin.json` and `agent-plugins/hypersona/plugin.json`, and open a pull request. The Check workflow fails every morning while the copy is behind the site.
+The skills are written once, in the Hypersona SDK. `skills.lock.json` pins one SDK version and its npm integrity, and `scripts/sync-skills.mjs` copies that version's skills, so the same lock always gives the same files. developer.hypersona.org serves the skills of the SDK version its latest release pins; the plugin follows it:
+
+```shell
+node scripts/sync-skills.mjs --sdk docs     # pin the version developer.hypersona.org uses, copy its skills, raise the plugin version
+node scripts/sync-skills.mjs --sdk 0.12.0   # or a version you name
+```
+
+Then open a pull request. The sync raises `version` in `plugins/hypersona/.claude-plugin/plugin.json` and `agent-plugins/hypersona/plugin.json` itself when the skills change. The Check workflow fails on a pull request whose skills differ from the pinned version, and every morning while the pin is behind the latest docs release.
 
 Validate before you push:
 
 ```shell
 claude plugin validate ./plugins/hypersona --profile directory
 claude plugin validate .
-node scripts/sync-skills.mjs --check
+node scripts/sync-skills.mjs --check        # the copy equals the pinned SDK version
+node scripts/sync-skills.mjs --check-docs   # the pin is the version developer.hypersona.org uses
 ```
 
 Licensed under Apache-2.0.
