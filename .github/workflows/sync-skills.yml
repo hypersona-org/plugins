@@ -34,7 +34,7 @@ jobs:
         id: sync
         run: |
           node scripts/sync-skills.mjs --sdk docs
-          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          if [ -z "$(git status --porcelain)" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
           echo "version=$(node -p "require('./skills.lock.json').version")" >> "$GITHUB_OUTPUT"
       - name: Check the result as Check would
         if: steps.sync.outputs.changed == 'true'
@@ -53,7 +53,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -C "$BRANCH"
-          git commit -am "Sync the skills of @hypersona-org/sdk $VERSION"
+          git add -A
+          git commit -m "Sync the skills of @hypersona-org/sdk $VERSION"
           git push --force origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
             gh pr create --head "$BRANCH" --base main \
