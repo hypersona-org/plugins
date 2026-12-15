@@ -29,6 +29,7 @@ const args = process.argv.slice(2)
 const check = args.includes('--check')
 const checkDocs = args.includes('--check-docs')
 const sdkArg = args.includes('--sdk') ? args[args.indexOf('--sdk') + 1] : undefined
+if (args.includes('--sdk') && !/^(docs|\d+\.\d+\.\d+)$/.test(sdkArg ?? '')) throw new Error('--sdk takes docs or a version such as 0.12.0')
 
 async function fetchOk(url) {
   const response = await fetch(url)
