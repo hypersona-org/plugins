@@ -39,7 +39,7 @@ node scripts/sync-skills.mjs --sdk docs     # pin the version developer.hyperson
 node scripts/sync-skills.mjs --sdk 0.12.0   # or a version you name
 ```
 
-Then open a pull request. The sync raises `version` in `plugins/hypersona/.claude-plugin/plugin.json` and `agent-plugins/hypersona/plugin.json` itself when the skills change. The Check workflow fails on a pull request whose skills differ from the pinned version, and every morning while the pin is behind the latest docs release.
+The Sync skills workflow does this each morning and opens (or updates) one pull request on the branch `sync/skills` when it changes anything; merging it is a person's decision. By hand, open a pull request yourself. The sync raises `version` in `plugins/hypersona/.claude-plugin/plugin.json` and `agent-plugins/hypersona/plugin.json` itself when the skills change. The Check workflow fails on a pull request whose skills differ from the pinned version, and every morning while the pin is behind the latest docs release.
 
 Validate before you push:
 
