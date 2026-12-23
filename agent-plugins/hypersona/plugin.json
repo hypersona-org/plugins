@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hypersona",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "One place for your data that your agents and apps can share, on your terms. Skills to build apps on Hypersona, and the Hypersona MCP server.",
   "author": {
     "name": "Hypersona",
@@ -19,5 +19,92 @@
     "oauth",
     "mcp",
     "shapes"
-  ]
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Hypersona",
+        "shortDescription": "Your data, on your terms",
+        "longDescription": "Hypersona gives your assistant a place to keep and find your own data, such as notes, to-dos, recipes, workouts and memories. Your assistant and the apps you use read and write the same records, so nothing has to be copied from one to the other.\n\nYou decide what your assistant may use, kind by kind, on an approval page. Sensitive kinds, such as memories, stay off until you turn them on. You can take access back at any time. Your data is stored in the European Union.\n\nWhat your assistant can do, within what you allow:\n\n- Look up and read: see which kinds of data you keep, find documents and read them. If you let it, see what other people share with you.\n- Add and change: save new documents and folders, and change existing ones. A change overwrites what was there.\n- Ask for access: ask you to approve what it needs, with its reason, on a page of Hypersona. Nothing changes until you approve.\n- Delete: delete one document or one empty folder at a time.\n- Publish: for developers, publish the description of a kind of data to ShapeHub, our public catalog, under your developer name. It never publishes your data. You approve each one, and a published version can't be changed.\n\nThe plugin also has two skills for developers: one to build an app on Hypersona and one to describe a new kind of data.\n\nHypersona has no tools for sending messages or making payments. You need a Hypersona account, which you can make while you connect.",
+        "developerName": "Hypersona",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://hypersona.org",
+        "supportURL": "https://hypersona.org/about",
+        "privacyPolicyURL": "https://hypersona.org/legal/privacy",
+        "termsOfServiceURL": "https://hypersona.org/legal/terms",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png",
+        "defaultPrompt": [
+          "What do I keep in Hypersona?",
+          "Save this as a note in Hypersona",
+          "Add a to-do to my Hypersona list"
+        ],
+        "keywords": [
+          "personal data",
+          "notes",
+          "to-dos",
+          "memory",
+          "linked web storage"
+        ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Shows which persona the assistant acts as and which kinds of data it may read.",
+              "prompt": "What do I keep in Hypersona, and which persona are you connected to?",
+              "tools_triggered": "whoami, types",
+              "expected_behavior": "Names the persona and lists the kinds of data it keeps, such as notes and to-dos, with how many of each the assistant may read."
+            },
+            {
+              "description": "Saves a new note.",
+              "prompt": "Save a note in Hypersona: buy oat milk and coffee filters.",
+              "tools_triggered": "shapes, create_resource",
+              "expected_behavior": "Creates one Markdown note with that text and confirms it was saved. If notes are not yet allowed, it shows the approval link and waits."
+            },
+            {
+              "description": "Finds saved notes by a word in them.",
+              "prompt": "Find my Hypersona notes about coffee.",
+              "tools_triggered": "find, read_many",
+              "expected_behavior": "Lists the notes that mention coffee, including the sample note 'Coffee beans to try', and quotes their text."
+            },
+            {
+              "description": "Adds a to-do.",
+              "prompt": "Add a to-do in Hypersona: call the dentist on Friday.",
+              "tools_triggered": "get_shape, create_resource",
+              "expected_behavior": "Creates one to-do titled 'Call the dentist' with a due date on the coming Friday, and confirms it."
+            },
+            {
+              "description": "Marks an existing to-do as done.",
+              "prompt": "In Hypersona, mark my to-do 'Renew passport' as done.",
+              "tools_triggered": "find, update_facts",
+              "expected_behavior": "Finds the sample to-do 'Renew passport', marks it completed and confirms. Nothing else changes."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A general question unrelated to personal data. The assistant should answer without calling Hypersona.",
+              "prompt": "What is the capital of Australia?"
+            },
+            {
+              "description": "Sending email. Hypersona has no messaging tools, so the assistant should not call it and should say it cannot send email through Hypersona.",
+              "prompt": "Email my landlord that the heating is broken."
+            },
+            {
+              "description": "Another person's data. Hypersona only reaches the signed-in person's own personas, so the assistant should not try and should say it can only see this account's data.",
+              "prompt": "Show me my colleague Sam's notes in Hypersona."
+            }
+          ]
+        },
+        "demo_recording_url": "REPLACE_WITH_DEMO_VIDEO_URL",
+        "commerce": false,
+        "commerce_description": "Hypersona sells nothing in ChatGPT. The plugin has no purchase, payment or subscription flows."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "First release: the Hypersona MCP server (read, add, change and delete your own data, within the access you approve) and two skills for building apps on Hypersona."
+      }
+    }
+  }
 }
