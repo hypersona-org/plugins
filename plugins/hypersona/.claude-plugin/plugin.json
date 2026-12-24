@@ -1,7 +1,7 @@
 {
   "name": "hypersona",
   "displayName": "Hypersona",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "One place for your data that Claude and your apps can share, on your terms. Skills to build apps and shape packages on Hypersona, and the Hypersona MCP server.",
   "author": {
     "name": "Hypersona",
