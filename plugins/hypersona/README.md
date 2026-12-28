@@ -38,7 +38,7 @@ The first time the agent calls a Hypersona tool, your browser opens to sign in t
 
 ## What the Hypersona tools can do
 
-The Hypersona MCP server brings eighteen tools. Every call acts as one of your personas and only within what you approved: you decide kind by kind, such as to-dos or notes, what the agent may see. Adding, changing and deleting each need your OK on an approval page the first time for each kind, and you can take any of it back in Hypersona under Apps and agents. Memories and other sensitive kinds stay off until you switch them on.
+Every call to a tool of the Hypersona MCP server acts as one of your personas and only within what you approved: you decide kind by kind, such as to-dos or notes, what the agent may see. Adding, changing and deleting each need your OK on an approval page the first time for each kind, and you can take any of it back in Hypersona under Apps and agents. Memories and other sensitive kinds stay off until you switch them on.
 
 **Read only.** These change nothing:
 
@@ -46,6 +46,8 @@ The Hypersona MCP server brings eighteen tools. Every call acts as one of your p
 - `types`: which kinds of data the persona keeps, and how many the agent may read.
 - `shapes`, `get_shape`: the kinds of data on ShapeHub, and how to write one.
 - `find`, `browse`, `read`, `read_many`, `read_metadata`: look up and read your documents and their details.
+- `shared_with_me`: what other people share with you, once you let the agent see it.
+- `request_access`: makes a link you can open to give the agent the access it asks for. Nothing changes until you approve.
 - `check_package`: checks a shape package an agent wrote. It stores and publishes nothing.
 
 **Add and change your data.** These write to your own store, never anyone else's:
@@ -54,7 +56,6 @@ The Hypersona MCP server brings eighteen tools. Every call acts as one of your p
 - `create_container`: makes a new folder.
 - `replace_resource`, `update_facts`: change a document.
 - `set_metadata`: changes a document's details, such as its title.
-- `set_home`: makes a folder the place where one kind of data is kept. Only you, as the store's owner, can do this.
 
 **Delete.** `delete_resource` deletes one document or empty folder, and its details. It cannot be undone.
 
