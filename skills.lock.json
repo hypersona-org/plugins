@@ -1,6 +1,6 @@
 {
   "package": "@hypersona-org/sdk",
-  "version": "0.16.0",
-  "tarball": "https://registry.npmjs.org/@hypersona-org/sdk/-/sdk-0.16.0.tgz",
-  "integrity": "sha512-4pZZ7fftotjGUhTFzexijyllC1/3/E8WYDK5bg2K+M8XqpwIZBe3KSbee3q+OzN6Q9TiJA83FRIcWBXz0gYgiA=="
+  "version": "0.17.1",
+  "tarball": "https://registry.npmjs.org/@hypersona-org/sdk/-/sdk-0.17.1.tgz",
+  "integrity": "sha512-fTEbCRHuRcluCVqWJaRzYBc/DVWDv1UXXKv+RtGMw13CqGz27IzWh7gXfuu/9kOgKr/70UhM8Jtq7WECRMmFRA=="
 }
