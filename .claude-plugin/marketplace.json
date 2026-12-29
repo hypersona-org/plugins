@@ -13,6 +13,17 @@
       "description": "Skills to build apps and shape packages on Hypersona, and the Hypersona MCP server.",
       "category": "development",
       "homepage": "https://developer.hypersona.org/agents/skill/"
+    },
+    {
+      "name": "recall",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/hypersona-org/recall.git",
+        "path": "plugin"
+      },
+      "description": "A skill that teaches your agent to work on your Recall board: take a task, post updates, ask you and hand in the result.",
+      "category": "productivity",
+      "homepage": "https://recall.hypersona.org"
     }
   ]
 }

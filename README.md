@@ -1,6 +1,6 @@
 # Hypersona plugins
 
-The Hypersona plugin for coding agents, and the marketplace files that let Claude Code and Codex install it. The plugin is in [plugins/hypersona](plugins/hypersona/): two skills, `hypersona` (add Hypersona to an app) and `hypersona-shapes` (write a shape package), The plugin declares the Hypersona MCP server at `https://app.hypersona.org/mcp` (`plugins/hypersona/.mcp.json` for Claude, `agent-plugins/hypersona/mcp.json` for Codex). The same server is listed in the Claude directory as the Hypersona connector.
+The Hypersona plugin for coding agents, and the marketplace files that let Claude Code and Codex install it and the [Recall plugin](#the-recall-plugin). The Hypersona plugin is in [plugins/hypersona](plugins/hypersona/): two skills, `hypersona` (add Hypersona to an app) and `hypersona-shapes` (write a shape package). The plugin declares the Hypersona MCP server at `https://app.hypersona.org/mcp` (`plugins/hypersona/.mcp.json` for Claude, `agent-plugins/hypersona/mcp.json` for Codex). The same server is listed in the Claude directory as the Hypersona connector.
 
 ## Install
 
@@ -18,6 +18,17 @@ codex plugin marketplace add hypersona-org/plugins
 ```
 
 Any other agent: `npx skills add https://developer.hypersona.org --skill '*'`. The [developer documentation](https://developer.hypersona.org/agents/skill/) has every way.
+
+### The Recall plugin
+
+[Recall](https://recall.hypersona.org) is a board you share with your agents. Its plugin, `recall`, is one skill that teaches an agent to work on that board. Install it in a terminal:
+
+```shell
+claude plugin marketplace add hypersona-org/plugins ; claude plugin install recall@hypersona
+codex plugin marketplace add hypersona-org/plugins ; codex plugin add recall@hypersona
+```
+
+Any other agent: `npx skills add hypersona-org/recall`. The plugin is kept in [hypersona-org/recall](https://github.com/hypersona-org/recall/tree/main/plugin), so it stays in step with the board; the marketplace files here only point to it.
 
 ## What is in this repository
 
