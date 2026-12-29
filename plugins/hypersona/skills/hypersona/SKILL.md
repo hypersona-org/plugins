@@ -72,8 +72,8 @@ Propose a new package only when no listed shape describes the thing at all, not 
 
 **Worked example.** The person asks: "Build me a to-do app that keeps my to-dos in Hypersona."
 
-- After `npm install @hypersona-org/sdk`, `npx hypersona search todo` (or `GET {base}/shapes`) lists package `todo` in versions 1.0.0 to 1.5.0, each with shape `Todo` (target class `https://schema.org/Action`). Nothing else describes a to-do. 1.2.0 adds the optional `due`, `starred`, `description` and `stepOf`; 1.3.0 a `Status` shape for lists with statuses of their own, which a plain to-do app does not need; 1.4.0 optional `tags`; 1.5.0 only names the kind "To-do" on screens.
-- The pick is the newest, `todo` 1.5.0, shape IRI `https://shapehub.org/hypersona/todo@1.5.0#Todo`: it has `name`, `actionStatus` and `dateCreated`, plus the optional fields a to-do list shows. A grant covers every 1.x version, so to-dos other apps saved under 1.2.0 or 1.4.0 are found too.
+- After `npm install @hypersona-org/sdk`, `npx hypersona search todo` (or `GET {base}/shapes`) lists package `todo` in versions 1.0.0 to 1.6.0, each with shape `Todo` (target class `https://schema.org/Action`). Nothing else describes a to-do. 1.2.0 adds the optional `due`, `starred`, `description` and `stepOf`; 1.3.0 a `Status` shape for lists with statuses of their own, which a plain to-do app does not need; 1.4.0 optional `tags`; 1.5.0 only names the kind "To-do" on screens; 1.6.0 publishes the four statuses every list starts with as a `StartingStatus` shape, which a plain to-do app does not need either, and leaves `Todo` itself as it was.
+- The pick is the newest, `todo` 1.6.0, shape IRI `https://shapehub.org/hypersona/todo@1.6.0#Todo`: it has `name`, `actionStatus` and `dateCreated`, plus the optional fields a to-do list shows. A grant covers every 1.x version, so to-dos other apps saved under 1.2.0 or 1.4.0 are found too.
 - Add it to `hypersona.json`, which pins the version in `hypersona.lock.json` and pulls the binding:
 
   ```shell
@@ -86,12 +86,12 @@ Propose a new package only when no listed shape describes the thing at all, not 
   {
     "$schema": "https://hypersona.org/schemas/hypersona.json/v1.json",
     "manifestVersion": 1,
-    "dependencies": { "todo": { "package": "https://shapehub.org/hypersona/todo", "version": "^1.5.0" } },
+    "dependencies": { "todo": { "package": "https://shapehub.org/hypersona/todo", "version": "^1.6.0" } },
     "generate": { "kinds": { "Todo": "todo/Todo" } }
   }
   ```
 
-- `src/kinds/Todo.ts` exports `todoShape` and the `Todo` type. The app asks for `https://shapehub.org/hypersona/todo@1.5.0#Todo` and uses `client.shape(todoShape)`. Its to-dos are the same kind of data that every other to-do app on Hypersona reads and writes.
+- `src/kinds/Todo.ts` exports `todoShape` and the `Todo` type. The app asks for `https://shapehub.org/hypersona/todo@1.6.0#Todo` and uses `client.shape(todoShape)`. Its to-dos are the same kind of data that every other to-do app on Hypersona reads and writes.
 - Do not draft a "task" package with a `title` and a `done` flag: that is a to-do with other field names, and no other app would read it. `@hypersona-org/sdk/todo` is a ready binding for `todo` 1.0.0, which is the same kind; use it when the app needs none of the later fields.
 
 ## 2. Install
@@ -166,7 +166,7 @@ const session = new OAuthSession({
   redirectUri: ROOT.href,
   store: localStorage,                           // the person comes back to a new page; stays connected after a restart
   access: {
-    datatypes: ['https://shapehub.org/hypersona/todo@1.5.0#Todo'],   // the shape you picked in step 1
+    datatypes: ['https://shapehub.org/hypersona/todo@1.6.0#Todo'],   // the shape you picked in step 1
     actions: ['read', 'create', 'modify', 'delete'],
     purpose: 'Keep your to-dos in your persona',
   },
@@ -204,6 +204,25 @@ session.addEventListener('persona-changed', () => { /* clear lists and caches of
 ```
 
 Pass `persona: 'ask'` to `new OAuthSession` to ask on every connection instead (shared devices). `start({ review: true })` lets the person change what the app may do. `disconnect()` signs out at once, asks the server in the background to revoke the tokens, and forgets the persona too, also when a refresh or `complete()` is still waiting (that `complete()` rejects with `no_pending_authorization`); after a lost connection use `disconnect({ keepPersona: true })` so the person comes back to the same persona.
+
+**An app in several personas.** Most apps need one persona. An app that shows several side by side, such as a calendar with work and home in it, passes `multiplePersonas: true`. That needs `access` with the kinds it asks for, and no `resource`. `session.personas()` then gives an entry `{ storage, name?, auth, visit }` for each persona the app is connected to. An entry is what `createClient` takes:
+
+```js
+const session = new OAuthSession({ issuer, clientId, redirectUri, store: localStorage, access, multiplePersonas: true })
+
+for (const persona of session.personas()) {
+  const todos = await createClient(persona).shape(todoShape)      // the to-dos of that persona alone
+}
+```
+
+- Each persona has tokens of its own, in `auth`, that open no other storage. Switching is choosing another entry and sends nothing.
+- `session.start({ persona: 'ask' })` opens the page where the person adds a persona. One they leave out there stays connected: they turn the app off in Hypersona.
+- `personas-changed` fires when the list changes: `detail.added` holds entries, `detail.removed` the storage of a persona that the person turned the app off in or that was signed out. A persona the person turned the app off in leaves at the first request there that answers `401`. Drop what you kept from that storage. Draw the list again on this event, also after `complete()`: when the server is busy, a persona can come in some seconds later.
+- How many the person can pick at once depends on the server. One that says `multiple_personas_supported` in its metadata shows a switch for each persona on the consent screen. https://app.hypersona.org does not offer that yet (December 2026): each approval there is for one persona, so the list starts with one entry. `start({ persona: 'ask' })` opens the page where the person switches the app to another persona, and the session adds that one and keeps the first. Write the app the same way for both, and label the button "Add a persona".
+- Say which persona an item is in, and put a new one in the persona on screen or one the person chose. Never write the same item to all of them.
+- A sync on each persona keeps its own copy on the device. Changes made elsewhere arrive at once in one persona at a time, because a page holds one event stream. The syncs of the others check every `refreshEvery` (30 seconds by default) and with `refresh()`.
+- The person may keep it at one, so the app has to work with a single entry. `connection()` is the first entry, and `disconnect()` signs out of all of them.
+- The list is of this device, not of one account. Someone else who signs in on the page adds their persona to it, next to the ones that were there. On a shared device call `disconnect()` before another person connects.
 
 [`examples/connect.html`](https://developer.hypersona.org/skills/hypersona/examples/connect.html), next to this file, is a complete page: https://developer.hypersona.org/skill/examples/connect.html, or `node_modules/@hypersona-org/sdk/skills/hypersona/examples/connect.html` once the SDK is installed. [`examples/client.json`](https://developer.hypersona.org/skills/hypersona/examples/client.json) beside it (https://developer.hypersona.org/skill/examples/client.json) is a client metadata document.
 
@@ -281,7 +300,7 @@ todos.update(row.key, { starred: true })         // shown at once, stored in the
 - `todos.rows` is a TanStack DB collection: render it with `useLiveQuery` or any other query. A row's `key` is its resource, the same on every device. A row added here is keyed by a `urn:uuid:` until it is stored and no other change is being sent; that key keeps working in every method, and `currentKey(key)` gives the new one: look rows up with `rows.get(todos.currentKey(key))`.
 - On a device with no copy yet, rows come in as they are read, the last changed first, before `ready` resolves. Draw `todos.rows` from the start, so a person with thousands of rows sees the first ones within moments; wait for `ready` only for what needs them all, such as an "it is empty" text or adding first rows.
 - Writes wait in an outbox while the device is offline and are retried, in every tab the app is open in; a create never stores twice. What a closed tab left is sent by another tab, or when the app opens again. That holds too when the app has moved to another version of the kind with the same first number: it takes the copy and the waiting writes along. Show `status(key)` (`synced`, `saving`, `waiting`, `failed`, `conflict`) where it helps the person. For one line such as "2 changes waiting", read `pending()` in an `onStatus` listener: the last call reads 0. While a write waits, what other apps store still shows; a row with the same values as the waiting one shows once the write is over.
-- When both sides changed the same property, the stored value stays and the row is `conflict`: offer `useMine(key)`. So does a row that was removed here while someone else changed it: it comes back with their change, `conflict(key).kind` is `delete`, and `useMine(key)` removes it after all. A write refused for good is `failed`, with `failure(key)` giving the server's `detail` and `code` (such as `quota_exceeded` when the storage is full): show it, then `retry(key)` or `dismiss(key)`. The writes after it in the same `batch` were not sent either (`notSent`): `retry` sends them too, except a change to a row that has changed since, and `dismiss` drops them, as does a new change to the refused row in place of `retry`. A later change to that row that was waiting already takes the refused one along, and the rest is sent after it. Refused writes and conflicts stay on the device until the person decides, also after a reload. A refused new row is in no row, so list `failures()` when the app opens and whenever `onStatus` tells: each has its `key`, the `detail` and the row as it was `wanted`.
+- When both sides changed the same property, the stored value stays and the row is `conflict`: offer `useMine(key)`. So does a row that was removed here while someone else changed it: it comes back with their change, `conflict(key).kind` is `delete`, and `useMine(key)` removes it after all. A write refused for good is `failed`, with `failure(key)` giving the server's `detail` and `code` (such as `quota_exceeded` when the storage is full): show it, then `retry(key)` or `dismiss(key)`. The writes after it in the same `batch` were not sent either (`notSent`): `retry` sends them too, except a change to a row that has changed since, and `dismiss` drops them, as does a new change to the refused row in place of `retry`. A later change to that row that was waiting already takes the refused one along, and the rest is sent after it. When such a later change is refused while the row was a `conflict`, the row is `failed`, with both changes in `wanted`, and `retry` stores both. When a row in `notSent` has a refusal or a `conflict` of its own from before, `retry` of the batch leaves that open for what the newer change does not set; if someone else changed the row since, the question is then about the newer change. Refused writes and conflicts stay on the device until the person decides, also after a reload. A refused new row is in no row, so list `failures()` when the app opens and whenever `onStatus` tells: each has its `key`, the `detail` and the row as it was `wanted`. `retry` and `useMine` may be called before the rows are read: they wait for them, and a row that someone else changed in the meantime becomes or stays a `conflict`.
 - Changes made elsewhere arrive on their own. When the token is no longer accepted, `onAuthRequired` is called and the writes wait: connect again, then call `retryNow()`.
 - On disconnect or a persona switch, call `todos.disconnect()`: it removes this device copy, its outbox and what was refused, also what an earlier version of the kind left. Another open tab goes on sending what it has, but keeps none of it on the device any more. It also works on a sync that was closed before. The copy holds the person's data, never a token.
 
@@ -365,7 +384,7 @@ For a package with descriptions, named examples and skills, written in the app's
 4. Call `publish_package` with the same Turtle. The answer has `status` `approval_needed` and an `approvalUrl`. Give the person the link. They approve every publish.
 5. After they approved, call `publish_package` again with the same Turtle: `status` is `published`. Then `create_resource` with the new shape IRI. If the tool asks for access, show the person that link too.
 
-A published version never changes; publish a fix as a new version, and a change of class or parent as a new major version. Until Hypersona reviews the package, `shapes` and the catalog do not list it, but anyone with a shape's address can use it at once.
+A published version never changes; publish a fix as a new version, and a change of class or parent, a shape that goes, a field that gets another type, another path, several values instead of one (or the reverse) or a longer minimum length, or a required field that goes, becomes optional, is new, or was optional before, as a new major version. Until Hypersona reviews the package, `shapes` and the catalog do not list it, but anyone with a shape's address can use it at once.
 
 A worked example, a reading log for developer name `noor`:
 
@@ -442,7 +461,7 @@ if (back.searchParams.has('outcome')) {
 - Name only what the app's own grant reads; anything else refuses the whole ask with a plain 404. At most 20 things, 5 asks waiting and 30 an hour (429 with `retryAfter`).
 - Never take an email address: Hypersona writes to nobody an app picks. The way back says only `sent` or `cancelled`, never who or what.
 - What the app shared: `await client.sharedByMe()` lists the shares it started, read again each time (`to` only when the person kept the handle, so say "Shared with someone else" without it; `rights` are `look`, `change`, `add`, `remove`; no accepted state, gone after 44 days). What others share with the person: `await client.sharedWithMe()` answers `{ permission, shared: [{ storage, from: { handle }, things }] }` (handles in the two lists come without `@`, `findHandle` answers them with it); a collection or item may carry the sharer's `title` (show it as text, and have a fallback when it is absent). `permission` is false until the person lets the app see it; show "Turn on in Hypersona" then.
-- To open a shared storage, give it a visit token: `const other = createClient({ storage, auth: session.visit(storage) })`. Reads, and changes where the sharer allowed them, go through it; a stopped share closes the next read with a 404, and signing out ends the visit. Read a shared list with `other.shape(Todo, { anywhere: true }).in(collection)`: a plain `other.shape(Todo)` looks for a home folder on their storage and answers 404.
+- To open a shared storage, give it a visit token: `const other = createClient({ storage, auth: session.visit(storage) })`. Reads, and changes where the sharer allowed them, go through it; a stopped share closes the next read with a 404, and signing out ends the visit. With `multiplePersonas` use the entry's own `persona.visit(storage)` with what `createClient(persona).sharedWithMe()` lists. People share with the person, not with one persona, so the same thing can be in the list of every entry: show it once. Read a shared list with `other.shape(Todo, { anywhere: true }).in(collection)`: a plain `other.shape(Todo)` looks for a home folder on their storage and answers 404.
 
 ## Check your work
 
