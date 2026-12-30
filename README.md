@@ -24,9 +24,11 @@ Any other agent: `npx skills add https://developer.hypersona.org --skill '*'`. T
 [Recall](https://recall.hypersona.org) is a board you share with your agents. Its plugin, `recall`, is one skill that teaches an agent to work on that board. Install it in a terminal:
 
 ```shell
-claude plugin marketplace add hypersona-org/plugins ; claude plugin install recall@hypersona
-codex plugin marketplace add hypersona-org/plugins ; codex plugin add recall@hypersona
+claude plugin marketplace add hypersona-org/plugins ; claude plugin marketplace update hypersona ; claude plugin install recall@hypersona
+codex plugin marketplace add hypersona-org/plugins ; codex plugin marketplace upgrade hypersona ; codex plugin add recall@hypersona
 ```
+
+The middle step is for whoever added the marketplace before: without it, the agent looks in its old copy and does not find a newer plugin. To update the plugin later in Claude Code, run `claude plugin marketplace update hypersona ; claude plugin update recall@hypersona`.
 
 Any other agent: `npx skills add hypersona-org/recall`. The plugin is kept in [hypersona-org/recall](https://github.com/hypersona-org/recall/tree/main/plugin), so it stays in step with the board; the marketplace files here only point to it.
 
